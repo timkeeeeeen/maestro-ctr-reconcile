@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'">
+<title>Check a rounded CTR against total clicks | Maestro</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f4ee;color:#152c2b;font:16px/1.5 system-ui,sans-serif}main{width:min(1060px,92%);margin:24px auto 48px}
+header,footer,.actions{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{border-bottom:1px solid #c2ccc5;padding-bottom:14px}header b{font:bold 1.65rem Georgia;letter-spacing:-.06em}header span,footer,small,label{font-size:.88rem}
+h1{font:clamp(2.1rem,5vw,3.6rem)/1.05 Georgia;letter-spacing:-.04em;margin:36px 0 14px}p{max-width:67ch;margin:8px 0 20px}
+.grid{display:grid;grid-template-columns:4fr 5fr;gap:20px;margin:28px 0}
+form,section{border:1px solid #c8d2ca;background:white;border-radius:16px;padding:clamp(14px,2.4vw,28px);min-width:0}
+label{display:block;font-weight:650}input,textarea,select,button{font:inherit;color:inherit;background:white;border-radius:8px;padding:10px;border:1px solid #92a69a;max-width:100%}
+textarea,select,input{display:block;width:100%;margin:5px 0 15px}textarea{font-family:monospace;line-height:1.6;resize:vertical;margin-bottom:2px}small{display:block;margin-bottom:15px;color:#506661}
+button{font-size:.94rem;font-weight:600;cursor:pointer}button:hover{outline:2px solid #7cac9c}button[type=submit]{background:#095f4c;color:white;border-color:#095f4c}a{color:#095f4c;text-underline-offset:3px}
+section{background:#102f2c;color:#f5f9f6;overflow-wrap:anywhere}section h2{color:#bcf6c6;font-size:1.6rem;line-height:1.16;margin:0 0 14px}section.warn h2{color:#ffce98}
+section button{background:none}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.92rem;table-layout:fixed;margin:22px 0}
+th,td{text-align:left;padding:10px 3px;border-bottom:1px solid #42615b}th{font-size:.8rem;color:#bddbd2}th:first-child{width:13%}
+summary{cursor:pointer;font-weight:600}footer{margin-top:28px;border-top:1px solid #c2ccc5;padding-top:18px}
+#error{color:#9b310b;margin:8px 0 0}#error:empty{margin:0}
+@media(max-width:760px){.grid{grid-template-columns:1fr}h1{margin-top:24px}th,td{font-size:.78rem}table{margin:16px 0}}
+</style>
+<main>
+<header><b>Maestro</b><span>Campaign reporting</span></header>
+<h1>Do the clicks add up?</h1>
+<p>Your report shows click-through rates rounded to two decimals. Check which whole click counts could produce those rates and whether they fit the total.</p>
+<div class="grid">
+<form autocomplete="off">
+<label for="rows">Impressions and displayed CTR</label>
+<textarea rows="4" id="rows" spellcheck="false" maxlength="100000" aria-describedby="help">80000	0.73%
+20000	1.00%</textarea>
+<small id="help">Paste two columns with up to 1,000 rows. Keep trailing zeros. Use spaces, tabs, or commas between columns. Omit headers and thousands separators.</small>
+<label for="total">Total clicks across these rows (optional)</label>
+<input id="total" inputmode="numeric" value="784" maxlength="24">
+<label for="mode">How the report displays rates</label>
+<select id="mode"><option value="nearest">Nearest, ties round up</option><option value="truncate">Truncate extra decimals</option></select>
+<div class="actions"><button type="submit">Check counts</button><button id="example" type="button">Load example</button></div>
+<p id="error" role="alert"></p>
+</form>
+<section id="result" aria-live="polite" aria-label="Click count check">
+<h2 id="summary">Checking the example…</h2><p id="explanation"></p>
+<table><thead><tr><th>Row</th><th>CTR</th><th>Possible clicks</th><th>With total</th></tr></thead><tbody id="report"></tbody></table>
+<p id="note"></p><button id="export">Save CSV</button>
+</section>
+</div>
+<details><summary>How to read the ranges</summary>
+<p>Each row needs a positive impression count and a rate between 0% and 100%. Use separate rows that cover the same reporting period and click definition. This assumes each impression can produce at most one counted click.</p>
+<p>At 80,000 impressions, any count from 580 through 587 rounds to 0.73%. If the second row accounts for 199 or 200 clicks and the report shows 784 in total, the first row must have 584 or 585.</p>
+<p>Check which rounding rule your report uses. A rate of 1% has less precision than 1.00%. A match only establishes that a combination is possible. If the totals disagree, check filters, dates, and whether the report counts all clicks or link clicks.</p></details>
+<footer><a href="https://maestrogtm.com/ctr-calculator/">Calculate CTR from exact counts</a><span>Calculations stay in your browser.</span><a href="https://github.com/timkeeeeeen/maestro-ctr-reconcile/discussions">Discuss a reporting example</a></footer>
+</main>
+<script type="module" src="./app.mjs"></script>
+</html>
